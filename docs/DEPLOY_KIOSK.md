@@ -16,7 +16,22 @@ git push -u origin main
 
 ---
 
-## 二、一体机首次装机步骤（形态 A：本机运行 + 局域网发文）
+## 二、一体机装机步骤（形态 A：本机运行 + 局域网发文）
+
+### 方式一：移动硬盘绿色免安装部署（最推荐，一体机零装软件，30 秒上线）
+
+1. **在开发机一键打包**：双击运行 `scripts\pack-portable.bat`，会在 `release\` 下生成：
+   - `chengdong-forestry-kiosk-portable\`（内含独立 `runtime\node.exe` + `server\` + `frontend\dist\` + `scripts\`，总大小约 75 MB，**不含 `data\`**）
+   - `chengdong-forestry-kiosk-portable.zip`（约 30 MB，方便向日葵直接远程传输）
+2. **拷到一体机**：通过移动硬盘/U盘（或向日葵）把 `chengdong-forestry-kiosk-portable` 复制到一体机 `C:\chengdong-forestry-kiosk`。
+3. **配自启并启动**：
+   - 进入 `scripts\`，右键（触屏长按 2 秒）`register-autostart.bat` → **以管理员身份运行**（配好开机自启 + 放行局域网 8780 端口 + 每日 07:30 维护重启）；
+   - 双击 `scripts\start-kiosk.bat` 即可 3 秒进入全屏大屏。
+   - **后期覆盖升级**：用新版绿色包直接覆盖复制即可，因绿色包不含 `data\`，同事已发布的动态与照片 **100% 保留**！
+
+---
+
+### 方式二：在一体机直连 Gitee 源码部署（适合后续用 `sync-update.bat` 一键拉取更新）
 
 ### 第 1 步：在一体机安装 Node.js LTS
 1. 在国内镜像站（如 `https://npmmirror.com/mirrors/node/` 或 Node 官网）下载 **Node.js 20 LTS 或 22 LTS (Windows x64 .msi)** 并默认下一步安装。

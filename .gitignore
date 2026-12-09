@@ -8,6 +8,10 @@ frontend/dist/
 # Runtime content data & colleague uploads (never overwrite via git pull!)
 data/
 
+# Portable Node runtime & offline release bundles (copied via USB drive, not committed to Git)
+runtime/
+release/
+
 # Logs & OS files
 *.log
 .DS_Store
