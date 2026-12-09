@@ -29,4 +29,5 @@ if %errorlevel% equ 0 (
 
 echo.
 echo 配置完成！下次开机将自动进入全屏可视化大屏。
+if /i "%~1"=="--no-pause" exit /b 0
 pause

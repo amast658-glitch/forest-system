@@ -1,27 +1,40 @@
 @echo off
+setlocal enabledelayedexpansion
 chcp 65001 >nul
 cd /d "%~dp0\.."
 
 set PORT=8780
 set KIOSK_URL=http://127.0.0.1:%PORT%
 set EDGE_PROFILE=%LOCALAPPDATA%\ChengdongForestryKioskEdge
+set NPM_MIRROR=https://registry.npmmirror.com
 
 where node >nul 2>nul
 if %errorlevel% neq 0 (
-  echo [错误] 未检测到 Node.js，请先在一体机安装 Node.js 18+ LTS。
+  echo [错误] 未检测到 Node.js，请先在一体机安装 Node.js 20/22 LTS。
+  echo 国内下载地址：https://npmmirror.com/mirrors/node/
   pause
   exit /b 1
 )
 
 if not exist "frontend\dist\index.html" (
-  echo [错误] 未找到 frontend\dist\index.html，请先在项目目录运行 npm run build。
-  pause
-  exit /b 1
+  echo [提示] 检测到尚未构建前端页面，正在通过国内镜像自动安装并构建...
+  call npm.cmd --prefix frontend install --registry=%NPM_MIRROR% --no-audit --no-fund
+  if !errorlevel! neq 0 (
+    echo [错误] 依赖安装失败，请检查网络连接。
+    pause
+    exit /b 1
+  )
+  call npm.cmd --prefix frontend run build
+  if !errorlevel! neq 0 (
+    echo [错误] 前端构建失败，请查看上方日志。
+    pause
+    exit /b 1
+  )
 )
 
 :: 1. 检查本地服务是否已运行，未运行则在最小化窗口启动
 powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 '%KIOSK_URL%/api/health'; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
-if %errorlevel% neq 0 (
+if !errorlevel! neq 0 (
   start "ChengdongForestryServer" /min cmd /c "cd /d "%~dp0\.." && set PORT=%PORT% && node server\index.mjs"
   echo 正在等待本地服务就绪...
   for /l %%i in (1,1,15) do (
