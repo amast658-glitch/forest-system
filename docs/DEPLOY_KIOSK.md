@@ -18,16 +18,20 @@ git push -u origin main
 
 ## 二、一体机装机步骤（形态 A：本机运行 + 局域网发文）
 
-### 方式一：移动硬盘绿色免安装部署（最推荐，一体机零装软件，30 秒上线）
+### 方式一：首次移动硬盘线下部署 + 后续 Gitee 一键更新（最推荐）
 
-1. **在开发机一键打包**：双击运行 `scripts\pack-portable.bat`，会在 `release\` 下生成：
-   - `chengdong-forestry-kiosk-portable\`（内含独立 `runtime\node.exe` + `server\` + `frontend\dist\` + `scripts\`，总大小约 75 MB，**不含 `data\`**）
-   - `chengdong-forestry-kiosk-portable.zip`（约 30 MB，方便向日葵直接远程传输）
-2. **拷到一体机**：通过移动硬盘/U盘（或向日葵）把 `chengdong-forestry-kiosk-portable` 复制到一体机 `C:\chengdong-forestry-kiosk`。
+1. **在开发机一键打包**：双击运行 `scripts\pack-portable.bat`（或 `npm run pack:portable`），会在 `release\chengdong-forestry-kiosk-portable\` 生成完整目录：
+   - 内置完整绿色版 `runtime\node\`（含 `node.exe` + `npm.cmd`，一体机**无需安装 Node.js**）；
+   - 内置已装好的 `frontend\node_modules\` 与已编译 `frontend\dist\`（**首次开机零下载，3 秒进大屏**）；
+   - 内置干净的 `.git` 仓库且 `origin` 已自动指向 **Gitee 仓库**（`https://gitee.com/amast_yuan/forestry-kiosk.git`），工作区完全干净；
+   - **不含 `data\`**，不带任何开发机隐私凭据。
+2. **首次线下拷到一体机**：通过移动硬盘将 `chengdong-forestry-kiosk-portable` 复制到一体机 `C:\chengdong-forestry-kiosk`。
 3. **配自启并启动**：
    - 进入 `scripts\`，右键（触屏长按 2 秒）`register-autostart.bat` → **以管理员身份运行**（配好开机自启 + 放行局域网 8780 端口 + 每日 07:30 维护重启）；
    - 双击 `scripts\start-kiosk.bat` 即可 3 秒进入全屏大屏。
-   - **后期覆盖升级**：用新版绿色包直接覆盖复制即可，因绿色包不含 `data\`，同事已发布的动态与照片 **100% 保留**！
+4. **后续通过 Gitee 仓库一键更新**：
+   - 在一体机装一次 **Git for Windows**（国内镜像：`https://registry.npmmirror.com/binary.html?path=git-for-windows/`，或把便携版 PortableGit 解压放入 `runtime\git\`）；
+   - 以后改完代码推到 Gitee，在一体机（或向日葵远程）双击 `scripts\sync-update.bat` 即可自动 `git pull` → 智能判断依赖变化 → 使用自带 `runtime\node\` 极速重新构建 → 自动重启服务，同事已发布的 `data\` 数据 **100% 自动保留**！
 
 ---
 

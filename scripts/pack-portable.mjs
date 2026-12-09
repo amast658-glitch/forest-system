@@ -7,105 +7,121 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const ROOT_DIR = path.resolve(__dirname, '..')
 const OUT_DIR = path.join(ROOT_DIR, 'release', 'chengdong-forestry-kiosk-portable')
-const ZIP_FILE = path.join(ROOT_DIR, 'release', 'chengdong-forestry-kiosk-portable.zip')
+const OLD_ZIP = path.join(ROOT_DIR, 'release', 'chengdong-forestry-kiosk-portable.zip')
+const NODE_DIR = path.dirname(process.execPath)
+
+// 自动读取本机已配置的 gitee 远程地址作为离线包的默认更新源
+let giteeUrl = 'https://gitee.com/amast_yuan/forestry-kiosk.git'
+try {
+  const detected = execFileSync('git', ['remote', 'get-url', 'gitee'], {
+    cwd: ROOT_DIR,
+    encoding: 'utf8',
+  }).trim()
+  if (detected) giteeUrl = detected
+} catch {
+  // fallback to default
+}
 
 console.log('============================================================')
-console.log('  正在生成【移动硬盘绿色免安装包】（含独立 runtime\\node.exe）')
-console.log('  特点：一体机无需装 Node.js / Git / npm，拷过去 3 秒启动')
-console.log('  安全：打包故意不含 data\\，覆盖升级绝不丢失同事已发布数据')
+console.log('  正在生成【移动硬盘首次线下部署 + Gitee 在线更新完整包】')
+console.log('  1. 内置完整绿色 Node.js + npm (runtime\\node\\)，一体机免装 Node')
+console.log('  2. 内置干净 .git，默认 origin 直指 Gitee，后续双击即可一键更新')
+console.log('  3. 内置已装依赖与已编译页面，首次拷过去 3 秒开屏，且不含 data\\')
 console.log('============================================================')
 console.log()
 
-console.log(`[1/4] 检测到本机 Node.js: ${process.version} (${process.arch})`)
-console.log(`      可执行文件: ${process.execPath}`)
-if (process.arch !== 'x64') {
-  console.warn(`[警告] 当前 Node 架构为 ${process.arch}，目标一体机为 x64，请确认兼容性！`)
-}
+console.log(`[1/5] 本机 Node.js 环境: ${process.version} (${process.arch})`)
+console.log(`      源目录: ${NODE_DIR}`)
+console.log(`      更新源: ${giteeUrl}`)
 
-console.log('\n[2/4] 正在构建最新前端静态文件...')
+console.log('\n[2/5] 正在构建最新前端静态页面...')
 execSync('npm.cmd --prefix frontend run build', {
   cwd: ROOT_DIR,
   stdio: 'inherit',
 })
 
-console.log(`\n[3/4] 正在组装绿色免安装目录: ${OUT_DIR}`)
+console.log(`\n[3/5] 正在通过干净本地克隆初始化目标目录: ${OUT_DIR}`)
 fs.rmSync(OUT_DIR, { recursive: true, force: true })
-fs.mkdirSync(path.join(OUT_DIR, 'runtime'), { recursive: true })
-fs.mkdirSync(path.join(OUT_DIR, 'server'), { recursive: true })
-fs.mkdirSync(path.join(OUT_DIR, 'frontend', 'dist'), { recursive: true })
-fs.mkdirSync(path.join(OUT_DIR, 'scripts'), { recursive: true })
-fs.mkdirSync(path.join(OUT_DIR, 'docs'), { recursive: true })
+if (fs.existsSync(OLD_ZIP)) fs.rmSync(OLD_ZIP, { force: true })
+fs.mkdirSync(path.dirname(OUT_DIR), { recursive: true })
 
-// 复制绿色版 node.exe
-fs.copyFileSync(process.execPath, path.join(OUT_DIR, 'runtime', 'node.exe'))
+// 本地克隆保证工作区 100% 纯净，且包含完整提交历史与干净 .git
+execFileSync('git', ['clone', '--branch', 'main', '--single-branch', ROOT_DIR, OUT_DIR], {
+  stdio: 'inherit',
+})
 
-// 复制零依赖后端、已编译前端与文档
-fs.cpSync(path.join(ROOT_DIR, 'server'), path.join(OUT_DIR, 'server'), { recursive: true })
+// 将克隆目录的 origin 设为 Gitee 仓库（无需翻墙即可 git pull）
+execFileSync('git', ['remote', 'set-url', 'origin', giteeUrl], { cwd: OUT_DIR })
+execFileSync('git', ['config', 'credential.https://gitee.com.provider', 'generic'], {
+  cwd: OUT_DIR,
+})
+
+console.log('\n[4/5] 正在拷贝绿色版 Node+npm 运行时、前端依赖与编译产物...')
+fs.cpSync(NODE_DIR, path.join(OUT_DIR, 'runtime', 'node'), { recursive: true })
+fs.cpSync(path.join(ROOT_DIR, 'frontend', 'node_modules'), path.join(OUT_DIR, 'frontend', 'node_modules'), {
+  recursive: true,
+})
 fs.cpSync(path.join(ROOT_DIR, 'frontend', 'dist'), path.join(OUT_DIR, 'frontend', 'dist'), {
   recursive: true,
 })
-fs.cpSync(path.join(ROOT_DIR, 'docs'), path.join(OUT_DIR, 'docs'), { recursive: true })
-fs.copyFileSync(path.join(ROOT_DIR, 'README.md'), path.join(OUT_DIR, 'README.md'))
-fs.copyFileSync(path.join(ROOT_DIR, 'package.json'), path.join(OUT_DIR, 'package.json'))
 
-// 复制一体机所需 bat 脚本（强制保证 CRLF 行尾）
-for (const bat of ['start-kiosk.bat', 'start-server.bat', 'register-autostart.bat']) {
-  const src = fs.readFileSync(path.join(ROOT_DIR, 'scripts', bat), 'utf8')
-  const crlf = src.replace(/\r?\n/g, '\r\n')
-  fs.writeFileSync(path.join(OUT_DIR, 'scripts', bat), crlf, 'utf8')
+// 确保 bat 脚本全部为 Windows CRLF 换行
+for (const file of fs.readdirSync(path.join(OUT_DIR, 'scripts'))) {
+  if (file.endsWith('.bat')) {
+    const p = path.join(OUT_DIR, 'scripts', file)
+    const content = fs.readFileSync(p, 'utf8').replace(/\r?\n/g, '\r\n')
+    fs.writeFileSync(p, content, 'utf8')
+  }
 }
 
-// 写入根目录傻瓜式说明文件
+console.log('\n[5/5] 正在生成移动硬盘部署速查说明...')
 const guideText = [
-  '================================================================',
-  '  城东街道林业站触屏一体机 · 移动硬盘绿色免安装包使用说明',
-  '================================================================',
+  '====================================================================',
+  '  城东街道林业站触屏一体机 · 首次移动硬盘部署 + 后续 Gitee 更新指南',
+  '====================================================================',
   '',
-  '本文件夹已内置绿色版运行环境（runtime\\node.exe）及编译好的大屏程序，',
-  '一体机上【不需要安装 Node.js】【不需要安装 Git】【不需要联网装依赖】！',
+  '本文件夹已内置：',
+  '  - 完整绿色版 Node.js + npm（runtime\\node\\，一体机免安装 Node.js）',
+  '  - 已装好的前端依赖与编译产物（首次启动零下载、3 秒开屏）',
+  `  - 已关联 Gitee 更新源的 Git 仓库（${giteeUrl}）`,
+  '  - 不包含 data\\ 目录，绝不会影响一体机运行期数据',
   '',
-  '【首次部署只需 3 步】',
-  '1. 将整个文件夹复制到一体机 C 盘，例如：C:\\chengdong-forestry-kiosk',
-  '2. 进入 scripts\\ 目录，长按/右键「register-autostart.bat」',
-  '   选择【以管理员身份运行】（一次性配好开机自启 + 放行局域网 8780 端口 + 每日 07:30 维护重启）',
-  '3. 双击 scripts\\「start-kiosk.bat」，3 秒即可全屏进入可视化大屏！',
+  '【一、首次线下部署（只需 3 步）】',
+  '1. 把整个文件夹从移动硬盘复制到一体机，例如：C:\\chengdong-forestry-kiosk',
+  '2. 进入 scripts\\，长按/右键「register-autostart.bat」→【以管理员身份运行】',
+  '   （一次性配好开机自启 + 放行局域网 8780 端口 + 每日 07:30 维护重启）',
+  '3. 双击 scripts\\「start-kiosk.bat」→ 3 秒全屏进入可视化大屏！',
   '',
-  '【后续系统升级】',
-  '直接把新版绿色包里的所有文件覆盖复制到 C:\\chengdong-forestry-kiosk 即可。',
-  '说明：本包故意不包含 data\\ 目录，同事在后台发布的动态、图片和口令',
-  '全部安全保存在一体机原 data\\ 目录中，覆盖升级绝不丢失数据！',
+  '【二、后续通过 Gitee 仓库一键更新】',
+  '1. 一体机只需装一次 Git for Windows（或把 PortableGit 放进 runtime\\git\\）',
+  '2. 以后开发机改完代码推到 Gitee 后，在一体机（或通过向日葵）直接双击：',
+  '      scripts\\sync-update.bat',
+  '   脚本会自动从 Gitee 拉取更新、利用自带 runtime\\node\\ 构建页面并平滑重启服务，',
+  '   同事在后台发布的动态与照片（data\\ 目录）100% 自动保留！',
   '',
-  '【同事发动态入口】',
-  '在大屏左上角圆形「城东街道林业站」徽标上连续快速点击 5 下，',
-  '会弹出二维码和局域网后台地址，同局域网手机扫码或电脑打开即可发文。',
-  '初始默认管理口令：cdly2026（登录后请在「站点与运维」中修改）。',
+  '【三、同事发动态入口】',
+  '在大屏左上角圆形「城东街道林业站」徽标连续快速点击 5 下，弹出局域网二维码，',
+  '同局域网手机扫码或电脑访问即可发布动态。初始口令：cdly2026（请及时修改）。',
   '',
 ].join('\r\n')
 fs.writeFileSync(
-  path.join(OUT_DIR, '双击前必读-移动硬盘部署说明.txt'),
+  path.join(OUT_DIR, '双击前必读-部署与更新说明.txt'),
   `\uFEFF${guideText}`,
   'utf8'
 )
 
-// 生成 ZIP 压缩包
-console.log(`\n[4/4] 正在生成便携 ZIP 压缩包: ${ZIP_FILE}`)
-if (fs.existsSync(ZIP_FILE)) fs.unlinkSync(ZIP_FILE)
-execFileSync(
-  'powershell',
-  [
-    '-NoProfile',
-    '-Command',
-    `Compress-Archive -Path '${OUT_DIR}' -DestinationPath '${ZIP_FILE}' -Force`,
-  ],
-  { stdio: 'inherit' }
-)
+// 注意：双击前必读 txt 在 .gitignore 里不提交，将其加进本地仓库 exclude 防止干扰 git status
+const excludeFile = path.join(OUT_DIR, '.git', 'info', 'exclude')
+fs.appendFileSync(excludeFile, '\r\n双击前必读-部署与更新说明.txt\r\n', 'utf8')
 
-const nodeMB = (fs.statSync(path.join(OUT_DIR, 'runtime', 'node.exe')).size / 1024 / 1024).toFixed(1)
-const zipMB = (fs.statSync(ZIP_FILE).size / 1024 / 1024).toFixed(1)
+const gitStatus = execFileSync('git', ['status', '--short'], {
+  cwd: OUT_DIR,
+  encoding: 'utf8',
+}).trim()
 
 console.log('\n============================================================')
-console.log('  绿色免安装包已生成完成！')
-console.log(`  · 绿色文件夹（直接拖入移动硬盘）：${OUT_DIR}`)
-console.log(`  · 便携压缩包（适合向日葵传文件）：${ZIP_FILE} (${zipMB} MB)`)
-console.log(`  · 内置独立运行环境：runtime\\node.exe (${nodeMB} MB, ${process.version} ${process.arch})`)
+console.log('  打包完成！')
+console.log(`  · 请直接将此文件夹拷入移动硬盘：${OUT_DIR}`)
+console.log(`  · 离线包内 Git 远程源：${giteeUrl}`)
+console.log(`  · 离线包内 Git 工作区状态：${gitStatus ? gitStatus : '完全干净 (clean)，可直接 git pull'}`)
 console.log('============================================================')

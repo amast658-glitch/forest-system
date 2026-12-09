@@ -9,16 +9,20 @@ set KIOSK_URL=http://127.0.0.1:%PORT%
 set EDGE_PROFILE=%LOCALAPPDATA%\ChengdongForestryKioskEdge
 set NPM_MIRROR=https://registry.npmmirror.com
 
-:: 优先使用随绿色包自带的 runtime\node.exe，没有则回退系统已安装的 node
+:: 优先使用随绿色包自带的 runtime\node\ (完整 Node+npm) 或 runtime\node.exe
 set "NODE_EXE="
-if exist "%ROOT_DIR%\runtime\node.exe" set "NODE_EXE=%ROOT_DIR%\runtime\node.exe"
+if exist "%ROOT_DIR%\runtime\node\node.exe" (
+  set "PATH=%ROOT_DIR%\runtime\node;%PATH%"
+  set "NODE_EXE=%ROOT_DIR%\runtime\node\node.exe"
+)
+if not defined NODE_EXE if exist "%ROOT_DIR%\runtime\node.exe" set "NODE_EXE=%ROOT_DIR%\runtime\node.exe"
 if not defined NODE_EXE (
   for /f "delims=" %%p in ('where node 2^>nul') do if not defined NODE_EXE set "NODE_EXE=%%p"
 )
 
 if not defined NODE_EXE (
-  echo [错误] 未检测到自带的 runtime\node.exe，也未检测到系统已安装 Node.js。
-  echo 请使用移动硬盘绿色免安装包，或在一体机安装 Node.js 20/22 LTS：
+  echo [错误] 未检测到自带的 runtime\node\node.exe，也未检测到系统已安装 Node.js。
+  echo 请使用移动硬盘绿色包，或在一体机安装 Node.js 20/22 LTS：
   echo   https://npmmirror.com/mirrors/node/
   pause
   exit /b 1

@@ -7,15 +7,18 @@ set "ROOT_DIR=%cd%"
 
 set NPM_MIRROR=https://registry.npmmirror.com
 
-:: 优先使用随绿色包自带的 runtime\node.exe，没有则回退系统已安装的 node
 set "NODE_EXE="
-if exist "%ROOT_DIR%\runtime\node.exe" set "NODE_EXE=%ROOT_DIR%\runtime\node.exe"
+if exist "%ROOT_DIR%\runtime\node\node.exe" (
+  set "PATH=%ROOT_DIR%\runtime\node;%PATH%"
+  set "NODE_EXE=%ROOT_DIR%\runtime\node\node.exe"
+)
+if not defined NODE_EXE if exist "%ROOT_DIR%\runtime\node.exe" set "NODE_EXE=%ROOT_DIR%\runtime\node.exe"
 if not defined NODE_EXE (
   for /f "delims=" %%p in ('where node 2^>nul') do if not defined NODE_EXE set "NODE_EXE=%%p"
 )
 
 if not defined NODE_EXE (
-  echo [错误] 未检测到自带的 runtime\node.exe，也未检测到系统已安装 Node.js。
+  echo [错误] 未检测到自带的 runtime\node\node.exe，也未检测到系统已安装 Node.js。
   echo 国内下载地址：https://npmmirror.com/mirrors/node/
   pause
   exit /b 1
