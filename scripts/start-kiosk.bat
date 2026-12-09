@@ -1,0 +1,55 @@
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0\.."
+
+set PORT=8780
+set KIOSK_URL=http://127.0.0.1:%PORT%
+set EDGE_PROFILE=%LOCALAPPDATA%\ChengdongForestryKioskEdge
+
+where node >nul 2>nul
+if %errorlevel% neq 0 (
+  echo [错误] 未检测到 Node.js，请先在一体机安装 Node.js 18+ LTS。
+  pause
+  exit /b 1
+)
+
+if not exist "frontend\dist\index.html" (
+  echo [错误] 未找到 frontend\dist\index.html，请先在项目目录运行 npm run build。
+  pause
+  exit /b 1
+)
+
+:: 1. 检查本地服务是否已运行，未运行则在最小化窗口启动
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 '%KIOSK_URL%/api/health'; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
+if %errorlevel% neq 0 (
+  start "ChengdongForestryServer" /min cmd /c "cd /d "%~dp0\.." && set PORT=%PORT% && node server\index.mjs"
+  echo 正在等待本地服务就绪...
+  for /l %%i in (1,1,15) do (
+    powershell -NoProfile -Command "Start-Sleep -Milliseconds 600; try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 '%KIOSK_URL%/api/health'; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
+    if !errorlevel! equ 0 goto :launch_edge
+  )
+)
+
+:launch_edge
+:: 2. 定位 Windows 10 自带的 Microsoft Edge
+set EDGE_EXE=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe
+if not exist "%EDGE_EXE%" set EDGE_EXE=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe
+
+if not exist "%EDGE_EXE%" (
+  echo [提示] 未在默认目录找到 Edge，使用系统默认浏览器打开...
+  start "" "%KIOSK_URL%"
+  exit /b 0
+)
+
+:: 3. 以全屏展亭（Kiosk）模式启动，禁用双指缩放与手势翻页
+start "" "%EDGE_EXE%" ^
+  --kiosk "%KIOSK_URL%" ^
+  --edge-kiosk-type=fullscreen ^
+  --user-data-dir="%EDGE_PROFILE%" ^
+  --no-first-run ^
+  --no-default-browser-check ^
+  --disable-pinch ^
+  --overscroll-history-navigation=0 ^
+  --disable-features=TranslateUI
+
+exit /b 0

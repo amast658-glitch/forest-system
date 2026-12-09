@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bgPatrol" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8f5ee"/>
+      <stop offset="100%" stop-color="#d2eadc"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e9e73"/>
+      <stop offset="100%" stop-color="#226c47"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgPatrol)"/>
+  <!-- Topographic contour lines -->
+  <g stroke="#9dcbb1" stroke-width="2" fill="none" opacity="0.55">
+    <path d="M-40 160 Q260 60 560 170 T1240 130"/>
+    <path d="M-40 230 Q300 130 600 240 T1240 200"/>
+    <path d="M-40 300 Q340 200 640 310 T1240 270"/>
+    <circle cx="960" cy="180" r="140"/>
+    <circle cx="960" cy="180" r="95"/>
+    <circle cx="960" cy="180" r="50"/>
+  </g>
+  <!-- Rolling forest slopes -->
+  <path d="M0 390 Q280 280 560 370 T1200 320 V675 H0 Z" fill="#82bd9d"/>
+  <path d="M0 465 Q340 365 650 455 T1200 410 V675 H0 Z" fill="url(#hill1)"/>
+  <!-- Winding patrol route -->
+  <path d="M160 580 C300 520, 340 420, 520 430 C680 440, 740 340, 960 320" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 16" opacity="0.92"/>
+  <!-- 3 Tier Checkpoint Markers -->
+  <!-- Village -->
+  <g transform="translate(220,515)">
+    <circle r="34" fill="#185a3b" stroke="#ffffff" stroke-width="5"/>
+    <circle r="12" fill="#e9f7ef"/>
+  </g>
+  <!-- Township -->
+  <g transform="translate(555,425)">
+    <circle r="38" fill="#278254" stroke="#ffffff" stroke-width="5"/>
+    <circle r="14" fill="#f7e3b0"/>
+  </g>
+  <!-- City -->
+  <g transform="translate(945,320)">
+    <circle r="44" fill="#c88424" stroke="#ffffff" stroke-width="6"/>
+    <circle r="16" fill="#ffffff"/>
+  </g>
+  <!-- Minimalist trees -->
+  <g fill="#154c31" opacity="0.9">
+    <polygon points="360,465 335,545 385,545"/>
+    <polygon points="410,485 388,555 432,555"/>
+    <polygon points="750,430 722,520 778,520"/>
+    <polygon points="810,455 785,535 835,535"/>
+    <polygon points="1070,415 1040,515 1100,515"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+{
+  "name": "城东街道林业站 · 智慧公开服务平台",
+  "short_name": "城东林业站",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#f1f5f2",
+  "theme_color": "#185a3b"
+}

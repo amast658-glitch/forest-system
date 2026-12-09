@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Frontend build output (rebuild via `npm run build`)
+frontend/dist/
+
+# Runtime content data & colleague uploads (never overwrite via git pull!)
+data/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.local

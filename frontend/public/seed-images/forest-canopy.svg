@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f2ea"/>
+      <stop offset="55%" stop-color="#f3f8f4"/>
+      <stop offset="100%" stop-color="#dcece3"/>
+    </linearGradient>
+    <linearGradient id="sun1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8d88c"/>
+      <stop offset="100%" stop-color="#e2a743" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ec4a6"/>
+      <stop offset="100%" stop-color="#c3e1cf"/>
+    </linearGradient>
+    <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3e8e64"/>
+      <stop offset="100%" stop-color="#69b08a"/>
+    </linearGradient>
+    <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#195c3c"/>
+      <stop offset="100%" stop-color="#12422b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky1)"/>
+  <circle cx="940" cy="160" r="110" fill="url(#sun1)" opacity="0.7"/>
+  <circle cx="940" cy="160" r="56" fill="#f7cf78" opacity="0.85"/>
+  <!-- Soft clouds -->
+  <path d="M120 140c30-24 85-24 115 0 26-14 68-8 84 14H94c6-8 14-12 26-14z" fill="#ffffff" opacity="0.8"/>
+  <path d="M520 115c24-18 68-18 92 0 22-10 56-6 68 12H500c4-6 10-10 20-12z" fill="#ffffff" opacity="0.65"/>
+  <!-- Distant mountains -->
+  <path d="M0 390 Q180 250 380 330 T780 290 T1200 350 V675 H0 Z" fill="url(#mtnFar)"/>
+  <!-- Mid mountains -->
+  <path d="M0 440 Q240 310 470 400 T950 350 T1200 410 V675 H0 Z" fill="url(#mtnMid)"/>
+  <!-- River ribbon -->
+  <path d="M680 430 C600 480, 740 530, 560 675 L420 675 C620 545, 510 485, 635 430 Z" fill="#cde8df" opacity="0.85"/>
+  <!-- Foreground forest hills -->
+  <path d="M0 500 Q260 410 520 510 T1200 470 V675 H0 Z" fill="url(#mtnNear)"/>
+  <!-- Stylized pine silhouettes -->
+  <g fill="#0e3623">
+    <polygon points="110,415 70,540 150,540"/>
+    <polygon points="110,375 80,475 140,475"/>
+    <polygon points="195,435 162,545 228,545"/>
+    <polygon points="195,400 170,488 220,488"/>
+    <polygon points="275,460 245,560 305,560"/>
+    <polygon points="945,420 905,550 985,550"/>
+    <polygon points="945,380 915,480 975,480"/>
+    <polygon points="1040,400 995,550 1085,550"/>
+    <polygon points="1040,352 1005,468 1075,468"/>
+    <polygon points="1125,440 1090,560 1160,560"/>
+  </g>
+  <!-- Flying birds -->
+  <g stroke="#2c6e4c" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7">
+    <path d="M740 190 q14-14 28 0 q14-14 28 0"/>
+    <path d="M805 160 q10-10 20 0 q10-10 20 0"/>
+    <path d="M775 220 q9-9 18 0 q9-9 18 0"/>
+  </g>
+</svg>

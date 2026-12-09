@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="valSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5f6ec"/>
+      <stop offset="100%" stop-color="#f6faf7"/>
+    </linearGradient>
+    <linearGradient id="terrace1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69b88b"/>
+      <stop offset="100%" stop-color="#3c8f62"/>
+    </linearGradient>
+    <linearGradient id="terrace2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b7e53"/>
+      <stop offset="100%" stop-color="#175436"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#valSky)"/>
+  <circle cx="240" cy="145" r="70" fill="#f7d683" opacity="0.85"/>
+  <!-- Terraced lush slopes -->
+  <path d="M0 360 Q320 260 660 350 T1200 300 V675 H0 Z" fill="#a8d8bd"/>
+  <path d="M0 435 Q360 345 720 425 T1200 375 V675 H0 Z" fill="url(#terrace1)"/>
+  <path d="M0 520 Q380 440 760 515 T1200 475 V675 H0 Z" fill="url(#terrace2)"/>
+  <!-- Fresh young saplings -->
+  <g stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+    <g transform="translate(260,460)">
+      <line x1="0" y1="25" x2="0" y2="85" stroke="#dfefe5" stroke-width="6"/>
+      <circle cx="0" cy="0" r="36" fill="#4aa776" stroke="none"/>
+      <circle cx="-14" cy="10" r="24" fill="#63bc8c" stroke="none"/>
+      <circle cx="16" cy="12" r="22" fill="#328a5c" stroke="none"/>
+    </g>
+    <g transform="translate(470,430)">
+      <line x1="0" y1="30" x2="0" y2="100" stroke="#dfefe5" stroke-width="6"/>
+      <circle cx="0" cy="0" r="42" fill="#3e9c6b" stroke="none"/>
+      <circle cx="-18" cy="12" r="28" fill="#59b583" stroke="none"/>
+      <circle cx="20" cy="14" r="26" fill="#25734b" stroke="none"/>
+    </g>
+    <g transform="translate(860,450)">
+      <line x1="0" y1="28" x2="0" y2="95" stroke="#dfefe5" stroke-width="6"/>
+      <circle cx="0" cy="0" r="40" fill="#46a372" stroke="none"/>
+      <circle cx="-16" cy="12" r="26" fill="#65bf8e" stroke="none"/>
+      <circle cx="18" cy="12" r="24" fill="#28764e" stroke="none"/>
+    </g>
+    <g transform="translate(1030,415)">
+      <line x1="0" y1="22" x2="0" y2="80" stroke="#dfefe5" stroke-width="5"/>
+      <circle cx="0" cy="0" r="32" fill="#54b07f" stroke="none"/>
+    </g>
+  </g>
+</svg>

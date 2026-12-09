@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="fireSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdf4e3"/>
+      <stop offset="60%" stop-color="#f2f7f3"/>
+      <stop offset="100%" stop-color="#d7eadf"/>
+    </linearGradient>
+    <linearGradient id="ridge1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a7950"/>
+      <stop offset="100%" stop-color="#15492f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#fireSky)"/>
+  <!-- Protective radar arcs -->
+  <g stroke="#d99634" stroke-width="3" opacity="0.32" fill="none">
+    <circle cx="810" cy="240" r="90"/>
+    <circle cx="810" cy="240" r="165"/>
+    <circle cx="810" cy="240" r="245"/>
+  </g>
+  <!-- Back hills -->
+  <path d="M0 430 Q300 300 620 390 T1200 360 V675 H0 Z" fill="#9bcbb1"/>
+  <!-- Mid hills -->
+  <path d="M0 490 Q350 385 740 465 T1200 420 V675 H0 Z" fill="url(#ridge1)"/>
+  <!-- Watchtower -->
+  <g transform="translate(765,175)">
+    <rect x="18" y="34" width="54" height="34" rx="4" fill="#ffffff" stroke="#185a3b" stroke-width="5"/>
+    <polygon points="6,36 45,6 84,36" fill="#c88424"/>
+    <rect x="28" y="44" width="34" height="14" rx="2" fill="#d7efe2"/>
+    <path d="M24 68 L10 250 M66 68 L80 250 M18 130 L72 130 M14 190 L76 190 M22 95 L70 155 M68 95 L20 155" stroke="#185a3b" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Protective shield badge -->
+  <g transform="translate(220,175)">
+    <path d="M80 12 L152 44 V108 C152 158 118 194 80 212 C42 194 8 158 8 108 V44 Z" fill="#ffffff" stroke="#185a3b" stroke-width="8"/>
+    <path d="M80 34 L132 58 V105 C132 142 108 170 80 185 C52 170 28 142 28 105 V58 Z" fill="#e7f5ed"/>
+    <path d="M54 108 L73 128 L110 86" stroke="#185a3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Pine band -->
+  <g fill="#103824">
+    <polygon points="120,460 85,575 155,575"/>
+    <polygon points="210,480 178,585 242,585"/>
+    <polygon points="310,495 282,595 338,595"/>
+    <polygon points="1030,450 995,575 1065,575"/>
+    <polygon points="1115,470 1082,585 1148,585"/>
+  </g>
+</svg>

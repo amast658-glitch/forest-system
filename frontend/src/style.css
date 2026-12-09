@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+    color: #13261c;
+    background-color: #f1f5f2;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.kiosk-mode {
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  body.kiosk-mode img {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+}
+
+/* 精致细滚动条（兼容大屏触控与管理后台） */
+.custom-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: #e6efe9;
+  border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #9ec2ad;
+  border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: #529873;
+}
+
+/* 等宽数字对齐，KPI 跳动无抖动 */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* GPU 友好的轻量级页面切换过渡（无毛玻璃，适合 HD 4600 核显） */
+.panel-fade-enter-active,
+.panel-fade-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.panel-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.panel-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 160ms ease;
+}
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+/* 触屏大按钮按压微反馈 */
+.touch-press {
+  transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.touch-press:active {
+  transform: scale(0.975);
+}
+
+/* 清雅纸纹微网格背景（纯 CSS，零图片请求、低 GPU 负载） */
+.bg-eco-grid {
+  background-color: #f1f5f2;
+  background-image: radial-gradient(rgba(24, 90, 59, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}

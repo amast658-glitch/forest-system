@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="pestBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eaf6ef"/>
+      <stop offset="100%" stop-color="#d4ebde"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#pestBg)"/>
+  <!-- Botanical leaf silhouette -->
+  <path d="M220 550 C220 260, 480 120, 840 120 C840 420, 620 580, 220 550 Z" fill="#24784d" opacity="0.14"/>
+  <path d="M240 535 C380 410, 560 280, 800 150" stroke="#1d6842" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <!-- Magnifying ecological inspection circle -->
+  <g transform="translate(460,150)">
+    <circle cx="160" cy="160" r="140" fill="#ffffff" stroke="#185a3b" stroke-width="14"/>
+    <circle cx="160" cy="160" r="112" fill="#eef8f2"/>
+    <path d="M110 215 C115 140, 165 100, 225 100 C220 175, 175 218, 110 215 Z" fill="#2b8456"/>
+    <path d="M115 210 C150 175, 182 142, 215 110" stroke="#e9f7ef" stroke-width="6" stroke-linecap="round"/>
+    <line x1="262" y1="262" x2="345" y2="345" stroke="#185a3b" stroke-width="24" stroke-linecap="round"/>
+  </g>
+  <!-- Health status dots -->
+  <g fill="#2b8456" opacity="0.55">
+    <circle cx="230" cy="210" r="12"/>
+    <circle cx="275" cy="210" r="8"/>
+    <circle cx="965" cy="485" r="14"/>
+    <circle cx="1015" cy="485" r="9"/>
+  </g>
+</svg>
