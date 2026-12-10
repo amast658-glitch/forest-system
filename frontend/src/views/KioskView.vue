@@ -17,6 +17,7 @@ import AchievementsPanel from '../components/kiosk/AchievementsPanel.vue'
 import UpdatesPanel from '../components/kiosk/UpdatesPanel.vue'
 import WorkflowsPanel from '../components/kiosk/WorkflowsPanel.vue'
 import ImageLightbox from '../components/kiosk/ImageLightbox.vue'
+import DocumentViewerModal from '../components/kiosk/DocumentViewerModal.vue'
 import ScreensaverOverlay from '../components/kiosk/ScreensaverOverlay.vue'
 import MaintenanceModal from '../components/kiosk/MaintenanceModal.vue'
 
@@ -31,6 +32,8 @@ const activeTab = ref<KioskTab>('overview')
 
 const pendingUpdate = ref<UpdateItem | null>(null)
 const pendingWorkflowId = ref<string | null>(null)
+const pendingWorkflowSubTab = ref<'workflows' | 'documents' | null>(null)
+const viewingDocumentId = ref<string | null>(null)
 
 const lightboxImages = ref<string[]>([])
 const lightboxIndex = ref(0)
@@ -53,7 +56,7 @@ const navItems: { id: KioskTab; label: string; desc: string; icon: unknown }[] =
   { id: 'overview', label: '首页总览', desc: '林站概览与核心指标', icon: Home },
   { id: 'achievements', label: '工作成果', desc: '生态成效与年度图表', icon: Award },
   { id: 'updates', label: '最新动态', desc: '巡林资讯与工作通知', icon: Newspaper },
-  { id: 'workflows', label: '工作流程', desc: '林长巡林与办事指引', icon: GitBranch },
+  { id: 'workflows', label: '工作流程', desc: '流程指引与预案文件库', icon: GitBranch },
 ]
 
 function updateClock() {
@@ -104,6 +107,7 @@ function resetIdleTimer() {
   idleTimer = window.setTimeout(() => {
     if (!showMaintenance.value) {
       lightboxImages.value = []
+      viewingDocumentId.value = null
       activeTab.value = 'overview'
       isIdleScreensaver.value = true
     }
@@ -140,7 +144,20 @@ function openUpdateFromOverview(item: UpdateItem) {
 }
 
 function openWorkflowFromOverview(id: string) {
+  pendingWorkflowSubTab.value = 'workflows'
   pendingWorkflowId.value = id
+  activeTab.value = 'workflows'
+}
+
+function openDocumentsFromOverview() {
+  pendingWorkflowSubTab.value = 'documents'
+  activeTab.value = 'workflows'
+}
+
+function jumpToWorkflowFromDocument(workflowId: string) {
+  viewingDocumentId.value = null
+  pendingWorkflowSubTab.value = 'workflows'
+  pendingWorkflowId.value = workflowId
   activeTab.value = 'workflows'
 }
 
@@ -262,6 +279,7 @@ onUnmounted(() => {
           @navigate="(tab) => (activeTab = tab)"
           @open-update="openUpdateFromOverview"
           @open-workflow="openWorkflowFromOverview"
+          @open-documents="openDocumentsFromOverview"
         />
         <AchievementsPanel
           v-else-if="activeTab === 'achievements'"
@@ -282,7 +300,9 @@ onUnmounted(() => {
           key="workflows"
           :content="content"
           :initial-workflow-id="pendingWorkflowId"
-          @consumed-initial="pendingWorkflowId = null"
+          :initial-sub-tab="pendingWorkflowSubTab"
+          @consumed-initial="pendingWorkflowId = null; pendingWorkflowSubTab = null"
+          @open-document="(id) => (viewingDocumentId = id)"
         />
       </Transition>
 
@@ -339,6 +359,18 @@ onUnmounted(() => {
       @change="(idx) => (lightboxIndex = idx)"
       @close="lightboxImages = []"
     />
+
+    <!-- 制度与预案原文件阅览 + 智能流程定位弹窗 -->
+    <Transition name="modal-fade">
+      <DocumentViewerModal
+        v-if="viewingDocumentId"
+        :doc-id="viewingDocumentId"
+        :allow-download="false"
+        :show-jump-to-workflow="true"
+        @close="viewingDocumentId = null"
+        @jump-workflow="jumpToWorkflowFromDocument"
+      />
+    </Transition>
 
     <!-- 无人操作待机轮播屏保 -->
     <Transition name="modal-fade">

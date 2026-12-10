@@ -10,6 +10,7 @@ import {
   Clock,
   Compass,
   FileText,
+  FolderOpen,
   MapPin,
   Phone,
   ShieldCheck,
@@ -27,6 +28,7 @@ const emit = defineEmits<{
   navigate: [tab: KioskTab]
   openUpdate: [item: UpdateItem]
   openWorkflow: [workflowId: string]
+  openDocuments: []
 }>()
 
 const bannerIdx = ref(0)
@@ -156,9 +158,9 @@ onUnmounted(() => {
     </div>
 
     <!-- 第一行：大幅生态轮播 + 林业站简介与窗口信息 -->
-    <div class="grid shrink-0 grid-cols-12 gap-4 min-h-[290px] xl:min-h-[320px] xl:flex-1">
+    <div class="grid shrink-0 grid-cols-12 gap-4">
       <!-- 轮播主视觉 -->
-      <div class="relative col-span-7 overflow-hidden rounded-3xl border border-canvas-border bg-white shadow-kiosk">
+      <div class="relative col-span-7 h-[300px] overflow-hidden rounded-3xl border border-canvas-border bg-white shadow-kiosk xl:h-[316px]">
         <img
           :src="currentBanner.image"
           :alt="currentBanner.title"
@@ -211,23 +213,23 @@ onUnmounted(() => {
       </div>
 
       <!-- 右侧：站点定位与便民服务名片 -->
-      <div class="col-span-5 flex flex-col justify-between rounded-3xl border border-canvas-border bg-white p-6 shadow-kiosk">
+      <div class="col-span-5 flex h-[300px] flex-col justify-between overflow-hidden rounded-3xl border border-canvas-border bg-white p-5 shadow-kiosk xl:h-[316px]">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="rounded-full bg-forest-50 px-3.5 py-1 text-sm font-bold text-forest-700">
+            <span class="rounded-full bg-forest-50 px-3 py-1 text-xs font-bold text-forest-700">
               林业站职能概览
             </span>
             <span class="text-xs font-medium text-canvas-muted">生态公开 · 便民直达</span>
           </div>
-          <h3 class="mt-3 text-xl font-bold text-forest-900 xl:text-2xl">
+          <h3 class="mt-2.5 truncate text-xl font-bold text-forest-900">
             {{ content.site.slogan }}
           </h3>
-          <p class="mt-2.5 text-sm leading-relaxed text-canvas-muted xl:text-base">
+          <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-canvas-muted">
             {{ content.site.stationIntro }}
           </p>
         </div>
 
-        <div class="mt-4 space-y-2 rounded-2xl border border-forest-100 bg-forest-50/70 p-4 text-sm">
+        <div class="mt-3 space-y-1.5 rounded-2xl border border-forest-100 bg-forest-50/70 px-4 py-3 text-sm">
           <div class="flex items-center gap-2.5 text-canvas-ink">
             <MapPin class="h-4 w-4 shrink-0 text-forest-600" />
             <span class="font-semibold">窗口地址：</span>
@@ -347,14 +349,24 @@ onUnmounted(() => {
             </span>
             <h3 class="text-lg font-bold text-canvas-ink xl:text-xl">林业工作基本流程速查</h3>
           </div>
-          <button
-            type="button"
-            class="touch-press flex items-center gap-1 rounded-full bg-pine-50 px-4 py-1.5 text-sm font-bold text-pine-600 hover:bg-pine-100"
-            @click="emit('navigate', 'workflows')"
-          >
-            <span>查看全部流程</span>
-            <ArrowRight class="h-4 w-4" />
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="touch-press flex items-center gap-1.5 rounded-full border border-forest-200 bg-forest-50 px-3.5 py-1.5 text-sm font-bold text-forest-800 hover:bg-forest-100"
+              @click="emit('openDocuments')"
+            >
+              <FolderOpen class="h-4 w-4" />
+              <span>预案文件库 ({{ content.documents?.length || 0 }})</span>
+            </button>
+            <button
+              type="button"
+              class="touch-press flex items-center gap-1 rounded-full bg-pine-50 px-4 py-1.5 text-sm font-bold text-pine-600 hover:bg-pine-100"
+              @click="emit('navigate', 'workflows')"
+            >
+              <span>全部流程</span>
+              <ArrowRight class="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div class="grid flex-1 grid-cols-3 gap-3">

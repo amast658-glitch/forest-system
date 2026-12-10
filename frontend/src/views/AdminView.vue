@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import {
   Award,
   CheckCircle2,
+  FileText,
   GitBranch,
   Lock,
   LogOut,
@@ -17,13 +18,14 @@ import StationEmblem from '../components/kiosk/StationEmblem.vue'
 import AdminUpdatesTab from '../components/admin/AdminUpdatesTab.vue'
 import AdminAchievementsTab from '../components/admin/AdminAchievementsTab.vue'
 import AdminWorkflowsTab from '../components/admin/AdminWorkflowsTab.vue'
+import AdminDocumentsTab from '../components/admin/AdminDocumentsTab.vue'
 import AdminSettingsTab from '../components/admin/AdminSettingsTab.vue'
 
 const emit = defineEmits<{
   openKiosk: []
 }>()
 
-type AdminTab = 'updates' | 'achievements' | 'workflows' | 'settings'
+type AdminTab = 'updates' | 'achievements' | 'workflows' | 'documents' | 'settings'
 
 const authenticated = ref(false)
 const isDefaultPassword = ref(false)
@@ -230,6 +232,15 @@ onMounted(async () => {
           <button
             type="button"
             class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
+            :class="activeTab === 'documents' ? 'bg-forest-700 text-white shadow' : 'text-canvas-ink hover:bg-canvas-base'"
+            @click="activeTab = 'documents'"
+          >
+            <FileText class="h-4 w-4" />
+            <span>预案与文件识别</span>
+          </button>
+          <button
+            type="button"
+            class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
             :class="activeTab === 'settings' ? 'bg-forest-700 text-white shadow' : 'text-canvas-ink hover:bg-canvas-base'"
             @click="activeTab = 'settings'"
           >
@@ -256,6 +267,12 @@ onMounted(async () => {
           />
           <AdminWorkflowsTab
             v-else-if="activeTab === 'workflows'"
+            :content="content"
+            @updated="(d) => (content = d)"
+            @notify="showToast"
+          />
+          <AdminDocumentsTab
+            v-else-if="activeTab === 'documents'"
             :content="content"
             @updated="(d) => (content = d)"
             @notify="showToast"

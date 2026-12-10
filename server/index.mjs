@@ -33,6 +33,9 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 }
 
 function isVirtualAdapter(name, ip) {
@@ -308,6 +311,45 @@ async function handleApi(req, res, urlObj) {
       return sendJson(res, 200, { ok: true, ...uploaded })
     }
 
+    // ---- 预案与制度文档接口 ----
+    if (method === 'GET' && pathname.startsWith('/api/documents/')) {
+      const docId = decodeURIComponent(pathname.slice('/api/documents/'.length)).split('/')[0]
+      const detail = store.getDocumentDetail(docId)
+      if (!detail) {
+        return sendJson(res, 404, { ok: false, error: '未找到该文件，可能已被删除' })
+      }
+      return sendJson(res, 200, { ok: true, ...detail })
+    }
+
+    if (method === 'POST' && pathname === '/api/documents/upload') {
+      if (!requireAuth(req, res)) return
+      const body = await readJsonBody(req, 30 * 1024 * 1024)
+      const result = store.saveUploadedDocument(body)
+      return sendJson(res, 200, { ok: true, ...result })
+    }
+
+    if (method === 'POST' && /^\/api\/documents\/[^/]+\/reparse$/.test(pathname)) {
+      if (!requireAuth(req, res)) return
+      const docId = decodeURIComponent(pathname.split('/')[3])
+      const result = store.reparseDocument(docId)
+      return sendJson(res, 200, { ok: true, ...result })
+    }
+
+    if (method === 'POST' && /^\/api\/documents\/[^/]+\/apply-workflow$/.test(pathname)) {
+      if (!requireAuth(req, res)) return
+      const docId = decodeURIComponent(pathname.split('/')[3])
+      const body = await readJsonBody(req, 2 * 1024 * 1024)
+      const result = store.applyRecognizedWorkflow(docId, body.workflow)
+      return sendJson(res, 200, { ok: true, ...result })
+    }
+
+    if (method === 'DELETE' && /^\/api\/documents\/[^/]+$/.test(pathname)) {
+      if (!requireAuth(req, res)) return
+      const docId = decodeURIComponent(pathname.split('/')[3])
+      const next = store.deleteDocument(docId)
+      return sendJson(res, 200, { ok: true, data: next })
+    }
+
     if (method === 'GET' && pathname === '/api/backup/export') {
       if (!requireAuth(req, res)) return
       const stamp = new Date().toISOString().slice(0, 10)
@@ -369,6 +411,24 @@ const server = http.createServer(async (req, res) => {
       return
     }
     serveFile(res, target, 'public, max-age=86400')
+    return
+  }
+
+  // 用户上传的制度与预案原文件（支持 PDF 内嵌直览与 DOCX/TXT 下载）
+  if (pathname.startsWith('/documents/')) {
+    const rel = pathname.slice('/documents/'.length)
+    if (rel.endsWith('.parsed.json')) {
+      res.writeHead(403)
+      res.end('Forbidden')
+      return
+    }
+    const target = safeJoin(store.documentsDir, rel)
+    if (!target) {
+      res.writeHead(403)
+      res.end('Forbidden')
+      return
+    }
+    serveFile(res, target, 'public, max-age=3600')
     return
   }
 

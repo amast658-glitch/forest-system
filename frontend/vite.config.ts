@@ -15,6 +15,10 @@ export default defineConfig({
         target: 'http://127.0.0.1:8780',
         changeOrigin: true,
       },
+      '/documents': {
+        target: 'http://127.0.0.1:8780',
+        changeOrigin: true,
+      },
     },
   },
   build: {

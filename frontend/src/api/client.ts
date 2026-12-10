@@ -1,4 +1,10 @@
-import type { KioskContent, SystemInfo } from '../types/content'
+import type {
+  DocumentParagraph,
+  DocumentRecord,
+  KioskContent,
+  RecognizedWorkflowDraft,
+  SystemInfo,
+} from '../types/content'
 
 const CACHE_KEY = 'cd_forestry_cached_content_v1'
 const TOKEN_KEY = 'cd_forestry_admin_token'
@@ -146,6 +152,52 @@ export async function uploadImage(
     method: 'POST',
     body: JSON.stringify({ dataUrl, filename }),
   })
+}
+
+export async function fetchDocumentDetail(
+  docId: string
+): Promise<{ document: DocumentRecord; paragraphs: DocumentParagraph[] }> {
+  return requestJson(`/api/documents/${encodeURIComponent(docId)}`)
+}
+
+export async function uploadDocument(payload: {
+  filename: string
+  title?: string
+  category?: string
+  department?: string
+  base64Data: string
+  extractedText?: string
+}): Promise<{ document: DocumentRecord; paragraphs: DocumentParagraph[]; data: KioskContent }> {
+  return requestJson('/api/documents/upload', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function reparseDocument(
+  docId: string
+): Promise<{ document: DocumentRecord; paragraphs: DocumentParagraph[]; data: KioskContent }> {
+  return requestJson(`/api/documents/${encodeURIComponent(docId)}/reparse`, {
+    method: 'POST',
+  })
+}
+
+export async function applyDocumentWorkflow(
+  docId: string,
+  workflow?: RecognizedWorkflowDraft
+): Promise<{ workflowId: string; data: KioskContent }> {
+  return requestJson(`/api/documents/${encodeURIComponent(docId)}/apply-workflow`, {
+    method: 'POST',
+    body: JSON.stringify({ workflow }),
+  })
+}
+
+export async function deleteDocument(docId: string): Promise<KioskContent> {
+  const res = await requestJson<{ ok: true; data: KioskContent }>(
+    `/api/documents/${encodeURIComponent(docId)}`,
+    { method: 'DELETE' }
+  )
+  return res.data
 }
 
 export async function exportBackupBlob(): Promise<Blob> {

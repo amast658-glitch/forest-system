@@ -81,6 +81,7 @@ export interface WorkflowTier {
   actions: string[]
   archiveRequirement: string
   responsible: string
+  sourceParagraphIndex?: number
 }
 
 export interface WorkflowStep {
@@ -92,6 +93,7 @@ export interface WorkflowStep {
   materials: string
   timeframe: string
   responsible: string
+  sourceParagraphIndex?: number
 }
 
 export interface WorkflowItem {
@@ -106,6 +108,53 @@ export interface WorkflowItem {
   note: string
   tiers: WorkflowTier[]
   steps: WorkflowStep[]
+  sourceDocumentId?: string
+  sourceDocumentTitle?: string
+}
+
+export interface DocumentParagraph {
+  index: number
+  text: string
+  headingLevel: number
+}
+
+export interface DocumentOutlineItem {
+  index: number
+  level: number
+  title: string
+}
+
+export interface RecognizedWorkflowDraft {
+  title: string
+  shortTitle: string
+  mode: 'periodic' | 'steps'
+  badge: string
+  icon: string
+  summary: string
+  department: string
+  note: string
+  tiers: WorkflowTier[]
+  steps: WorkflowStep[]
+}
+
+export interface DocumentRecord {
+  id: string
+  title: string
+  fileName: string
+  storedName: string
+  fileType: 'docx' | 'pdf' | 'txt' | 'md'
+  mimeType: string
+  category: string
+  department: string
+  sizeBytes: number
+  fileUrl: string
+  uploadedAt: string
+  paragraphCount: number
+  outline: DocumentOutlineItem[]
+  recognizedWorkflow: RecognizedWorkflowDraft
+  recognizedCount: number
+  linkedWorkflowId?: string
+  isDemo?: boolean
 }
 
 export interface KioskContent {
@@ -118,6 +167,7 @@ export interface KioskContent {
   achievements: AchievementItem[]
   updates: UpdateItem[]
   workflows: WorkflowItem[]
+  documents?: DocumentRecord[]
 }
 
 export interface LanUrlInfo {
